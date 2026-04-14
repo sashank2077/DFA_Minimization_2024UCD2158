@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DFA Minimization Visualizer</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/viz.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/full.render.js"></script>
+</head>
+<body class="main-body">
+
+    <div class="container">
+        <header class="header">
+            <h1 class="title">DFA <span class="accent">Minimizer</span></h1>
+            <p class="subtitle">Step-by-step Finite Automata optimization via Table Filling or Partitioning</p>
+        </header>
+
+        <div class="layout">
+
+            <div class="panel left-panel">
+                <div class="card config-card">
+                    <h2 class="card-title">⚙️ Configuration</h2>
+
+                    <div class="form-group">
+                        <label for="mode-select">Mode</label>
+                        <select id="mode-select" class="select">
+                            <option value="random">Random Generated DFA</option>
+                            <option value="user">User Input Mode</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="method-select">Minimization Method</label>
+                        <select id="method-select" class="select">
+                            <option value="table">Table Filling (Myhill-Nerode)</option>
+                            <option value="partition">Partitioning Method</option>
+                        </select>
+                    </div>
+
+                    <div id="user-input-fields" class="hidden">
+                        <div class="form-group">
+                            <label for="input-trans">Transitions (one state per line)</label>
+                            <textarea id="input-trans" placeholder="A: 0->B, 1->C&#10;B: 0->A, 1->D&#10;C: 0->C, 1->C&#10;D: 0->D, 1->D" class="textarea"></textarea>
+                            <p class="help-text">Format: State: symbol->NextState, symbol->NextState</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-accept">Accept States (comma-separated)</label>
+                            <input id="input-accept" type="text" placeholder="e.g. C,D" class="input">
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="btn-generate" class="btn btn-primary">Initialize</button>
+                        <button id="btn-reset" class="btn btn-secondary">Reset</button>
+                    </div>
+                </div>
+
+                <div class="card process-card">
+                    <h2 class="card-title">📊 Process Table / Partitions</h2>
+                    <div id="algorithm-view" class="algorithm-view">
+                        <p class="placeholder-text">Algorithm steps will appear here.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel right-panel">
+
+                <!-- Graph Visualization -->
+                <div class="card graph-card">
+                    <div class="card-header">
+                        <h2 class="card-title">🔄 Graph Visualization</h2>
+                        <div id="graph-label" class="badge">Initial DFA</div>
+                    </div>
+                    <div id="graph-container" class="graph-container">
+                        <div class="placeholder">⬡</div>
+                    </div>
+                </div>
+
+                <div class="bottom-row">
+
+                    <div class="card steps-card">
+                        <h2 class="card-title">📋 Steps</h2>
+                        <div id="step-description" class="step-content">
+                            Configure and click Initialize to start...
+                        </div>
+                        <div id="step-counter" class="step-counter hidden">
+                            Step <span id="current-step">0</span> / <span id="total-steps">0</span>
+                        </div>
+                        <div class="button-group nav-buttons">
+                            <button id="btn-prev" class="btn btn-outline" disabled>← Prev</button>
+                            <button id="btn-next" class="btn btn-primary" disabled>Next →</button>
+                        </div>
+                    </div>
+
+                    <!-- Transition Table -->
+                    <div class="card trans-card">
+                        <h2 class="card-title">🔀 Transition Table</h2>
+                        <div id="transition-table-view" class="transition-table-view">
+                            <p class="placeholder-text">Initialize to see the table.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Tutorial section -->
+        <section class="tutorial-section">
+            <h2 class="tutorial-title">📚 Tutorial & How to Use</h2>
+            <div class="tutorial-content">
+                <div class="tutorial-item">
+                    <div class="tutorial-number">1</div>
+                    <div>
+                        <h3>Select Input Mode</h3>
+                        <p><strong>Random Generated DFA:</strong> Creates a DFA guaranteed to have reducible states.</p>
+                        <p><strong>User Input Mode:</strong> Define your own DFA with custom states and transitions.</p>
+                    </div>
+                </div>
+                <div class="tutorial-item">
+                    <div class="tutorial-number">2</div>
+                    <div>
+                        <h3>Choose Minimization Method</h3>
+                        <p><strong>Table Filling (Myhill-Nerode):</strong> Marks distinguishable state pairs step-by-step.</p>
+                        <p><strong>Partitioning Method:</strong> Iteratively splits state partitions until stable. Groups are color-coded in the graph.</p>
+                    </div>
+                </div>
+                <div class="tutorial-item">
+                    <div class="tutorial-number">3</div>
+                    <div>
+                        <h3>Configure Your DFA (User Mode)</h3>
+                        <p>Enter transitions one per line: <code>A: 0->B, 1->C</code></p>
+                        <p>The first state listed becomes the start state. List accept states comma-separated below.</p>
+                    </div>
+                </div>
+                <div class="tutorial-item">
+                    <div class="tutorial-number">4</div>
+                    <div>
+                        <h3>Step Through</h3>
+                        <p>Click <strong>Initialize</strong> then use <strong>Next / Prev</strong> to walk through. Watch the Transition Table highlight the active state(s) at each step.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="example-box">
+                <h3>📌 Example Input</h3>
+                <pre class="example-code">A: 0->B, 1->C
+B: 0->A, 1->D
+C: 0->C, 1->C
+D: 0->D, 1->D
+
+Accept States: C,D</pre>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
